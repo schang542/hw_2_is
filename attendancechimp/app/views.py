@@ -144,7 +144,7 @@ def createLecture(request):
     if not hasattr(request.user, 'instructorprofile'):
         return HttpResponse("Not logged in as instructor", status=401)
 
-    course = request.POST.get('course')
+    course = request.POST.get('choice')
 
     matched_course = Course.objects.filter(
         name=course

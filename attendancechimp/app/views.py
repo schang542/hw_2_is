@@ -147,8 +147,7 @@ def createLecture(request):
     course = request.POST.get('course')
 
     matched_course = Course.objects.filter(
-        name=course, 
-        instructor=request.user.instructorprofile
+        name=course
     ).first()
     if not matched_course:
         return HttpResponse("No course with this name exists", status=400)

@@ -17,8 +17,13 @@
     {% csrf_token %}
 
     <div>
-        <label for="choice">Course name:</label>
-        <input type="text" id="choice" name="choice" required>
+        <label for="course">Course name:</label>
+        <input type="text" id="course" name="course" required>
+    </div>
+    <div style="height: 18px;"></div>
+    <div>
+        <label for="qrdata">Lecture QR identifier:</label>
+        <input type="text" id="qrdata" name="qrdata">
     </div>
     <div style="height: 18px;"></div>
     <button type="submit">Create Lecture</button>

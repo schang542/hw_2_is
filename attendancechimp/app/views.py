@@ -15,10 +15,12 @@ from datetime import datetime
 import zoneinfo
 import json
 import io
-import uuid
+
+import random
+import string
 
 from .models import (InstructorProfile, StudentProfile, Course, Lecture,
-                    QRCodeUpload, getUploadsForCourse)
+                    QRCodeUpload, getUploadsForCourse, decodeQR)
 
 CDT = zoneinfo.ZoneInfo("America/Chicago")
 
@@ -142,15 +144,20 @@ def createLecture(request):
     if not hasattr(request.user, 'instructorprofile'):
         return HttpResponse("Not logged in as instructor", status=401)
 
-    course = request.POST.get('choice')
+    course = request.POST.get('course')
 
-    if not Course.objects.get(name=course, instructor=request.user.instructorprofile):
+    matched_course = Course.objects.filter(
+        name=course, 
+        instructor=request.user.instructorprofile
+    ).first()
+    if not matched_course:
         return HttpResponse("No course with this name exists", status=400)
-    
-    qr_id = str(uuid.uuid4())
+
+    chars = string.ascii_letters + string.digits
+    qr_id = request.POST.get('qrdata', ''.join(random.choices(chars, k=16)))
     
     Lecture.objects.create(
-        course=Course.objects.get(name=course),
+        course=matched_course,
         qr_identifier=qr_id
     )
     return HttpResponse("Successfully created new lecture", status=200)
@@ -170,17 +177,18 @@ def createQRCodeUpload(request):
         return HttpResponse("Not logged in as student", status=401)
 
     image = request.FILES.get('imageUpload')
-    qr_id = request.POST.get('qr_id')
-    lecture = None
-    if qr_id:
-        lecture = Lecture.objects.filter(qr_identifier=qr_id).first()
-    
+    qr_id = decodeQR(image)
+    lecture = Lecture.objects.filter(qr_identifier=qr_id).first()
+
     QRCodeUpload.objects.create(
         student=request.user.studentprofile,
         lecture=lecture,
         image=image
     )
-    return HttpResponse("Successfully uploaded QR code", status=200)
+    if lecture:
+        return JsonResponse({"status": "Successfully uploaded QR code"}, status=200)
+    else:
+        return JsonResponse({"error": "Invalid QR code"}, status=400)
 
 def dumpUploads(request):
     if request.method != 'GET':

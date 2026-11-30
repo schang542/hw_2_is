@@ -31,6 +31,10 @@ logger = logging.getLogger(__name__) # set up tracking, auditing, and debugging
 import zoneinfo
 CDT = zoneinfo.ZoneInfo("America/Chicago")
 
+# for decodeQR()
+from PIL import Image, UnidentifiedImageError
+import pyzbar
+
 # ---------------------------------------------------------------------------
 # User profiles
 # ---------------------------------------------------------------------------
@@ -209,5 +213,15 @@ def getUploadsForCourse(course):
         and full_course.start_time <= time <= full_course.end_time):
             valid_uploads.append(upload)
     return valid_uploads
+
+def decodeQR(image):
+    try:
+        img = Image.open(image)
+        decoded = pyzbar.pyzbar.decode(img)
+        if decoded:
+            return decoded[0].data.decode("utf-8")
+        return None
+    except Exception:
+        return None
 
 

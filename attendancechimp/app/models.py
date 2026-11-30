@@ -33,7 +33,7 @@ CDT = zoneinfo.ZoneInfo("America/Chicago")
 
 # for decodeQR()
 from PIL import Image, UnidentifiedImageError
-import pyzbar
+from pyzbar.pyzbar import decode
 
 # ---------------------------------------------------------------------------
 # User profiles
@@ -217,11 +217,12 @@ def getUploadsForCourse(course):
 def decodeQR(image):
     try:
         img = Image.open(image)
-        decoded = pyzbar.pyzbar.decode(img)
+        decoded = decode(img)
         if decoded:
             return decoded[0].data.decode("utf-8")
         return None
-    except Exception:
-        return None
+    except Exception as e:
+        print("decode QR error:", repr(e))
+        raise
 
 

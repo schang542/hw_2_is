@@ -155,9 +155,9 @@ def createLecture(request):
     chars = string.ascii_letters + string.digits
     qr_id = request.POST.get('qrdata', ''.join(random.choices(chars, k=16)))
     
-    Lecture.objects.create(
-        course=matched_course,
-        qr_identifier=qr_id
+    lecture, created = Lecture.objects.get_or_create(
+        qr_identifier=qr_id,
+        defaults={'course': matched_course}
     )
     return HttpResponse("Successfully created new lecture", status=200)
 
@@ -219,7 +219,7 @@ def getUploads(request):
     uploads = getUploadsForCourse(course)
     upload_dicts = []
     for upload in uploads:
-        username = upload.student.username
+        username = upload.student.user.username
         upload_time = upload.uploaded_at.strftime("%Y-%m-%d %H:%M:%S")
         upload_dicts.append({"username": username, "upload_time": upload_time})
     return JsonResponse(upload_dicts, safe=False)
